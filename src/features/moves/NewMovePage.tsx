@@ -66,7 +66,7 @@ export function NewMovePage() {
           if (err instanceof StorageFullError) break
         }
       }
-      navigate(`/moves/${move.id}`, { state: notice ? { notice } : undefined })
+      navigate(`/moves/${move.id}`, { replace: true, state: notice ? { notice } : undefined })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save this move')
       setSaving(false)

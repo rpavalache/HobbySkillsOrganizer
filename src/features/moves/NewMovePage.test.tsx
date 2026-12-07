@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { db } from '../../data/db'
 import { setMeta } from '../../data/meta'
 import { ensureSeeded } from '../../data/seed'
@@ -105,6 +105,32 @@ describe('NewMovePage', () => {
     expect(await screen.findByText('Not in any path.')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByTestId('state')).toHaveTextContent('null'))
     expect(screen.getByText('Not enough storage to save this video')).toBeInTheDocument()
+  })
+})
+
+describe('NewMovePage history', () => {
+  it('replaces the form in history so Back skips it', async () => {
+    const user = userEvent.setup()
+    function Back() {
+      const navigate = useNavigate()
+      return <button onClick={() => navigate(-1)}>back</button>
+    }
+    render(
+      <MemoryRouter initialEntries={['/', '/moves/new']} initialIndex={1}>
+        <Where />
+        <Back />
+        <Routes>
+          <Route path="/" element={<p>home page</p>} />
+          <Route path="/moves/new" element={<NewMovePage />} />
+          <Route path="/moves/:moveId" element={<MoveDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    await user.type(await screen.findByLabelText('Name'), 'Hip roll')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByRole('heading', { name: 'Hip roll' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'back' }))
+    expect(await screen.findByText('home page')).toBeInTheDocument()
   })
 })
 
