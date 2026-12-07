@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from './db'
 import { resetDb } from '../test/resetDb'
 import { createMove } from './moves'
-import { addVideo, deleteVideo, getVideo, isLargeVideo, StorageFullError } from './videos'
+import { addVideo, deleteVideo, getVideo, isLargeVideo, isQuotaError, StorageFullError } from './videos'
 import { getStorageInfo } from './storage'
 
 beforeEach(resetDb)
@@ -82,4 +82,8 @@ describe('getStorageInfo', () => {
     vi.stubGlobal('navigator', {})
     expect(await getStorageInfo()).toEqual({ usage: null, quota: null, persisted: false, videoBytes: 0 })
   })
+})
+
+it('isQuotaError detects a nested QuotaExceededError', () => {
+  expect(isQuotaError({ name: 'DexieError', inner: { name: 'QuotaExceededError' } })).toBe(true)
 })

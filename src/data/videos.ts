@@ -15,7 +15,7 @@ export class StorageFullError extends Error {
   }
 }
 
-function isQuotaError(err: unknown): boolean {
+export function isQuotaError(err: unknown): boolean {
   const e = err as { name?: string; inner?: { name?: string } } | null
   return e?.name === 'QuotaExceededError' || e?.inner?.name === 'QuotaExceededError'
 }

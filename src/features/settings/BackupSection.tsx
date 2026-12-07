@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
+import { isQuotaError } from '../../data/videos'
 import { exportDataOnly, getLastExportAt, markExported, prepareFullExport } from '../../backup/export'
 import {
   applyImport,
@@ -24,11 +25,6 @@ interface Pending {
   data: BackupData
   videoFiles: Map<string, Blob>
   summary: ImportSummary
-}
-
-function isQuotaError(err: unknown): boolean {
-  const e = err as { name?: string; inner?: { name?: string } } | null
-  return e?.name === 'QuotaExceededError' || e?.inner?.name === 'QuotaExceededError'
 }
 
 function messageOf(err: unknown): string {
