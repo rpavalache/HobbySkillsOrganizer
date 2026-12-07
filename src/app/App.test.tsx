@@ -16,3 +16,13 @@ it('seeds, then shows navigation and the home page', async () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument()
   expect(await screen.findAllByRole('link', { name: 'Salsa' })).not.toHaveLength(0)
 })
+
+it('shows an error instead of loading forever when storage fails to open', async () => {
+  const seed = await import('../data/seed')
+  const spy = vi.spyOn(seed, 'ensureSeeded').mockRejectedValue(new Error('IndexedDB is blocked'))
+  render(<App />)
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    "Couldn't open the app's storage: IndexedDB is blocked. Try reloading the page.",
+  )
+  spy.mockRestore()
+})
