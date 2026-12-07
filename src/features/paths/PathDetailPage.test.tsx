@@ -102,6 +102,21 @@ describe('PathDetailPage', () => {
     expect(await db.moves.get(ids[0])).toBeDefined()
   })
 
+  it('still lists and removes a step whose move moved to another hobby', async () => {
+    const salsa = (await db.hobbies.filter((h) => h.name === 'Salsa').first())!
+    await db.moves.update(ids[1], { hobbyId: salsa.id })
+    const user = userEvent.setup()
+    renderAt(`/paths/${pathId}`)
+    expect(await screen.findByRole('link', { name: 'Hip roll' })).toBeInTheDocument()
+    expect(screen.getByText('1 / 3 learned')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    const picker = screen.getByRole('list', { name: 'Moves to add' })
+    expect(within(picker).queryByText('Hip roll')).not.toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'Remove' })[1])
+    await waitFor(async () => expect(await stepsOf()).toEqual([ids[0], ids[2]]))
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Hip roll' })).not.toBeInTheDocument())
+  })
+
   it('Delete path removes the path and keeps moves', async () => {
     const user = userEvent.setup()
     vi.spyOn(window, 'confirm').mockReturnValue(true)

@@ -120,16 +120,18 @@ function PathDetail({ pathId }: { pathId: string }) {
   const [editing, setEditing] = useState(false)
   const data = useLiveQuery(async () => {
     const path = (await db.paths.get(pathId)) ?? null
-    if (!path) return { path, moves: [], categories: [] }
-    const [moves, categories] = await Promise.all([
+    if (!path) return { path, hobbyMoves: [], stepMoves: [], categories: [] }
+    // Step moves are loaded by id: a step's move may have since changed hobby.
+    const [hobbyMoves, stepMoves, categories] = await Promise.all([
       db.moves.where({ hobbyId: path.hobbyId }).toArray(),
-      db.categories.where({ hobbyId: path.hobbyId }).toArray(),
+      db.moves.bulkGet(path.steps),
+      db.categories.toArray(),
     ])
-    return { path, moves, categories }
+    return { path, hobbyMoves, stepMoves: stepMoves.filter((m) => m !== undefined), categories }
   }, [pathId])
 
   if (!data) return <p className="loading">Loading…</p>
-  const { path, moves, categories } = data
+  const { path, hobbyMoves, stepMoves, categories } = data
   if (!path) {
     return (
       <div className="path-page">
@@ -138,7 +140,7 @@ function PathDetail({ pathId }: { pathId: string }) {
       </div>
     )
   }
-  const movesById = new Map(moves.map((m) => [m.id, m]))
+  const movesById = new Map([...hobbyMoves, ...stepMoves].map((m) => [m.id, m]))
   const categoryNames = new Map(categories.map((c) => [c.id, c.name]))
   const { learned, total, nextIndex } = pathProgress(path, movesById)
 
@@ -179,7 +181,7 @@ function PathDetail({ pathId }: { pathId: string }) {
         <PathEditor
           key={path.id}
           path={path}
-          hobbyMoves={moves.map((m) => ({ id: m.id, name: m.name }))}
+          hobbyMoves={hobbyMoves.map((m) => ({ id: m.id, name: m.name }))}
           stepIds={new Set(path.steps)}
         />
       )}
