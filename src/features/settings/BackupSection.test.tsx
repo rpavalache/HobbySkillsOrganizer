@@ -4,6 +4,7 @@ import { strToU8, zipSync } from 'fflate'
 import { db } from '../../data/db'
 import { createMove } from '../../data/moves'
 import { ensureSeeded } from '../../data/seed'
+import * as exportMod from '../../backup/export'
 import { getLastExportAt } from '../../backup/export'
 import { saveFile } from '../../backup/share'
 import { resetDb } from '../../test/resetDb'
@@ -49,6 +50,7 @@ beforeEach(async () => {
   await resetDb()
   await ensureSeeded()
   vi.mocked(saveFile).mockReset()
+  vi.restoreAllMocks()
 })
 
 describe('BackupSection', () => {
@@ -120,5 +122,37 @@ describe('BackupSection', () => {
     expect(await screen.findByText('Not saved — tap Save again')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save backup file' })).toBeInTheDocument()
     expect(await getLastExportAt()).toBeUndefined()
+  })
+
+  it('marks a multi-part backup exported only after the last part, locking other actions meanwhile', async () => {
+    vi.spyOn(exportMod, 'prepareFullExport').mockResolvedValue({
+      total: 2,
+      buildPart: async (i: number) => new File([`part${i}`], `part${i + 1}.zip`, { type: 'application/zip' }),
+    })
+    vi.mocked(saveFile).mockResolvedValue()
+    render(<SettingsPage />)
+    await screen.findByText('Last backup: never')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Full backup with videos' }))
+    await user.click(await screen.findByRole('button', { name: 'Save part 1 of 2' }))
+    const part2 = await screen.findByRole('button', { name: 'Save part 2 of 2' })
+    expect(await getLastExportAt()).toBeUndefined()
+    expect(screen.getByLabelText('Restore backup')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Full backup with videos' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Back up data (no videos)' })).toBeDisabled()
+    await user.click(part2)
+    expect(await screen.findByText('Backup complete (2 parts)')).toBeInTheDocument()
+    expect(await getLastExportAt()).toBeTypeOf('number')
+    expect(screen.getByLabelText('Restore backup')).toBeEnabled()
+  })
+
+  it('disables both export buttons while a restore is waiting for confirmation', async () => {
+    render(<SettingsPage />)
+    await screen.findByText('Last backup: never')
+    const user = userEvent.setup()
+    await user.upload(screen.getByLabelText('Restore backup'), zipFile({ 'data.json': backupJson() }))
+    await screen.findByRole('heading', { name: 'Restore backup?' })
+    expect(screen.getByRole('button', { name: 'Full backup with videos' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Back up data (no videos)' })).toBeDisabled()
   })
 })

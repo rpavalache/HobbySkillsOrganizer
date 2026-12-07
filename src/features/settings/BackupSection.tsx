@@ -48,6 +48,7 @@ export function BackupSection() {
   const [restoring, setRestoring] = useState(false)
 
   const busy = phase.kind === 'preparing' || phase.kind === 'ready'
+  const locked = busy || restoring || pending !== null
 
   async function startDataOnly() {
     setError('')
@@ -111,13 +112,16 @@ export function BackupSection() {
     setError('')
     try {
       const full = job.current
-      if (part < 0 || !full || part === full.total - 1) {
+      if (part < 0) {
+        await markExported()
+        setPhase({ kind: 'done', message: 'Backup complete' })
+      } else if (!full) {
+        setPhase({ kind: 'idle' })
+        setError('Backup interrupted — start again')
+      } else if (part === full.total - 1) {
         await markExported()
         job.current = null
-        setPhase({
-          kind: 'done',
-          message: full && part >= 0 ? `Backup complete (${full.total} parts)` : 'Backup complete',
-        })
+        setPhase({ kind: 'done', message: `Backup complete (${full.total} parts)` })
       } else {
         setPhase({ kind: 'preparing', label: `Preparing part ${part + 2} of ${full.total}…` })
         await buildPart(part + 1, full)
@@ -178,10 +182,10 @@ export function BackupSection() {
       {last !== null && <p>{`Last backup: ${last}`}</p>}
 
       <div className="settings-actions">
-        <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void startDataOnly()}>
+        <button type="button" className="btn btn--primary" disabled={locked} onClick={() => void startDataOnly()}>
           Back up data (no videos)
         </button>
-        <button type="button" className="btn" disabled={busy} onClick={() => void startFull()}>
+        <button type="button" className="btn" disabled={locked} onClick={() => void startFull()}>
           Full backup with videos
         </button>
       </div>
@@ -201,7 +205,7 @@ export function BackupSection() {
           type="file"
           accept=".zip,application/zip"
           multiple
-          disabled={restoring}
+          disabled={busy || restoring}
           onChange={(e) => void onPickFiles(e)}
         />
       </label>
