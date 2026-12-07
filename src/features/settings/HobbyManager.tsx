@@ -178,7 +178,7 @@ export function HobbyManager() {
   return (
     <section className="settings-section">
       <h2>Hobbies &amp; categories</h2>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
       {!data ? (
         <p className="loading">Loading…</p>
       ) : (

@@ -95,9 +95,19 @@ h1 {
   font-weight: 600;
 }
 
-.btn--primary:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.form-error {
+  margin: 0;
+  color: #c62828;
 }
 
 .btn--danger {

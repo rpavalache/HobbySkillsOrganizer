@@ -28,7 +28,6 @@
 
 
 
-.path-page .btn:disabled,
 .icon-btn:disabled {
   opacity: 0.4;
   cursor: default;

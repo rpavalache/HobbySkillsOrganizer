@@ -210,7 +210,7 @@ export function BackupSection() {
         </button>
       )}
       {phase.kind === 'done' && <p role="status">{phase.message}</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
 
       <label className="field">
         Restore backup
@@ -222,7 +222,7 @@ export function BackupSection() {
           onChange={(e) => void onPickFiles(e)}
         />
       </label>
-      {restoreError && <p role="alert">{restoreError}</p>}
+      {restoreError && <p role="alert" className="form-error">{restoreError}</p>}
       {restoreOk && <p role="status">Backup restored</p>}
 
       {pending && s && (
