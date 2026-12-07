@@ -21,6 +21,10 @@ function renderAt(url: string) {
   )
 }
 
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
 let hobbyId: string
 let pathId: string
 let ids: string[]
@@ -81,9 +85,12 @@ describe('PathDetailPage', () => {
     renderAt(`/paths/${pathId}`)
     await user.click(await screen.findByRole('button', { name: 'Edit' }))
     await user.type(screen.getByLabelText('Find a move'), 'spare')
-    expect(screen.queryByText('Dip', { selector: '.picker__item span' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add' }))
-    await waitFor(async () => expect(await stepsOf()).toHaveLength(4))
+    const picker = screen.getByRole('list', { name: 'Moves to add' })
+    expect(within(picker).getByText('Spare move')).toBeInTheDocument()
+    expect(within(picker).getAllByRole('listitem')).toHaveLength(1)
+    await user.click(within(picker).getByRole('button', { name: 'Add' }))
+    const spare = (await db.moves.filter((m) => m.name === 'Spare move').first())!
+    await waitFor(async () => expect(await stepsOf()).toEqual([...ids, spare.id]))
   })
 
   it('Remove keeps the move in the db', async () => {
@@ -105,7 +112,6 @@ describe('PathDetailPage', () => {
     expect(await screen.findByRole('heading', { name: 'Paths' })).toBeInTheDocument()
     expect(await db.paths.get(pathId)).toBeUndefined()
     expect(await db.moves.count()).toBe(4)
-    vi.restoreAllMocks()
   })
 
   it('shows not found for unknown path', async () => {

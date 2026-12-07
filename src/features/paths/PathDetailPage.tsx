@@ -74,7 +74,7 @@ function PathEditor({ path, hobbyMoves, stepIds }: { path: LearningPath; hobbyMo
           Find a move
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
-        <ul className="picker">
+        <ul className="picker" aria-label="Moves to add">
           {candidates.map((m) => (
             <li key={m.id} className="picker__item">
               <span>{m.name}</span>
