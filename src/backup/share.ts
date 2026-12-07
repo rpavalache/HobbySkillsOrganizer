@@ -5,14 +5,15 @@ export async function saveFile(file: File): Promise<void> {
     return
   }
   const url = URL.createObjectURL(file)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = file.name
+  document.body.appendChild(a)
   try {
-    const a = document.createElement('a')
-    a.href = url
-    a.download = file.name
-    document.body.appendChild(a)
     a.click()
-    a.remove()
   } finally {
-    URL.revokeObjectURL(url)
+    a.remove()
+    // Some browsers start the download asynchronously; revoking at once can cancel it.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }
 }
