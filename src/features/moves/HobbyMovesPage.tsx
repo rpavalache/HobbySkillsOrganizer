@@ -7,6 +7,7 @@ import { LEVELS, LEVEL_LABEL, STATUSES, STATUS_LABEL, type Level, type Status } 
 import { filterMoves, groupByCategory } from '../../domain/filters'
 import { countByStatus, countsBy, type StatusCounts } from '../../domain/stats'
 import { LevelBadge } from '../../components/LevelBadge'
+import { StatusCountsLine } from '../../components/StatusCounts'
 import { StatusPill } from '../../components/StatusPill'
 import './moves.css'
 
@@ -99,9 +100,7 @@ function HobbyMoves({ hobbyId }: { hobbyId: string }) {
   return (
     <div className="move-page">
       <h1>{hobby.name}</h1>
-      <p className="muted">
-        {counts.learned} learned · {counts.learning} learning · {counts.to_learn} to learn
-      </p>
+      <StatusCountsLine counts={counts} />
       <Link className="btn btn--primary btn--file" to={`/moves/new?hobby=${hobbyId}`}>
         + New move
       </Link>
