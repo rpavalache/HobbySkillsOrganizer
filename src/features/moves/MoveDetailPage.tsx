@@ -9,8 +9,25 @@ import { VideoPlayer } from '../../components/VideoPlayer'
 import { MoveForm, type MoveFormValues } from './MoveForm'
 import './moves.css'
 
+type MoveData = { move: Move | null; videos: VideoMeta[]; paths: LearningPath[] }
+
+async function fetchMoveData(moveId: string): Promise<MoveData> {
+  const move = (await db.moves.get(moveId)) ?? null
+  if (!move) return { move, videos: [], paths: [] }
+  const recs = await db.videos.where({ moveId }).toArray()
+  const videos = recs
+    .map(({ blob: _blob, ...meta }) => meta)
+    .sort((a, b) => a.createdAt - b.createdAt)
+  const paths = await db.paths.filter((p) => p.steps.includes(moveId)).toArray()
+  return { move, videos, paths }
+}
+
 export function MoveDetailPage() {
   const { moveId = '' } = useParams()
+  return <MoveDetail key={moveId} moveId={moveId} />
+}
+
+function MoveDetail({ moveId }: { moveId: string }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [move, setMove] = useState<Move | null | undefined>(undefined)
@@ -18,29 +35,56 @@ export function MoveDetailPage() {
   const [hobbies, setHobbies] = useState<Hobby[]>([])
   const [paths, setPaths] = useState<LearningPath[]>([])
   const [videos, setVideos] = useState<VideoMeta[]>([])
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [notice, setNotice] = useState<string | null>(
     (location.state as { notice?: string } | null)?.notice ?? null,
   )
 
-  const load = useCallback(async () => {
-    const m = await db.moves.get(moveId)
-    setMove(m ?? null)
+  const apply = useCallback((data: MoveData) => {
+    const m = data.move
+    setMove(m)
     if (!m) return
     setValues((v) => v ?? { name: m.name, hobbyId: m.hobbyId, categoryId: m.categoryId, level: m.level, status: m.status, notes: m.notes })
-    const recs = await db.videos.where({ moveId }).toArray()
-    setVideos(
-      recs
-        .map(({ blob: _blob, ...meta }) => meta)
-        .sort((a, b) => a.createdAt - b.createdAt),
-    )
-    setPaths(await db.paths.filter((p) => p.steps.includes(moveId)).toArray())
-  }, [moveId])
+    setVideos(data.videos)
+    setPaths(data.paths)
+  }, [])
+
+  const reload = useCallback(async () => {
+    apply(await fetchMoveData(moveId))
+  }, [apply, moveId])
 
   useEffect(() => {
-    void load()
-    void db.hobbies.orderBy('order').toArray().then(setHobbies)
-  }, [load])
+    let cancelled = false
+    Promise.all([fetchMoveData(moveId), db.hobbies.orderBy('order').toArray()])
+      .then(([data, list]) => {
+        if (cancelled) return
+        apply(data)
+        setHobbies(list)
+      })
+      .catch(() => {
+        if (!cancelled) setLoadFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [apply, moveId])
 
+  // The notice was handed over in history state; drop it so a reload or
+  // Back/Forward doesn't show it again. It stays in component state.
+  const hasStateNotice = (location.state as { notice?: string } | null)?.notice !== undefined
+  useEffect(() => {
+    if (hasStateNotice) navigate(location.pathname, { replace: true, state: null })
+  }, [hasStateNotice, navigate, location.pathname])
+
+  if (loadFailed) {
+    return (
+      <div className="move-page">
+        <h1>Could not load this move</h1>
+        <Link to="/">Home</Link>
+      </div>
+    )
+  }
   if (move === undefined || (move && !values)) return <p className="loading">Loading…</p>
   if (move === null || !values) {
     return (
@@ -52,8 +96,12 @@ export function MoveDetailPage() {
   }
 
   async function persist(patch: MovePatch) {
-    await updateMove(moveId, patch)
-    setMove(await db.moves.get(moveId))
+    try {
+      await updateMove(moveId, patch)
+      setMove(await db.moves.get(moveId))
+    } catch {
+      setNotice('Could not save your change')
+    }
   }
 
   function onChange(patch: Partial<MoveFormValues>) {
@@ -76,6 +124,7 @@ export function MoveDetailPage() {
     const files = Array.from(e.target.files ?? [])
     e.target.value = ''
     setNotice(null)
+    setAdding(true)
     for (const file of files) {
       if (isLargeVideo(file.size) && !window.confirm(`${file.name} is ${formatBytes(file.size)}. Save it anyway?`)) {
         continue
@@ -87,13 +136,17 @@ export function MoveDetailPage() {
         if (err instanceof StorageFullError) break
       }
     }
-    await load()
+    try {
+      await reload()
+    } finally {
+      setAdding(false)
+    }
   }
 
   async function onDeleteVideo(id: string) {
     if (!window.confirm('Delete this video?')) return
     await deleteVideo(id)
-    await load()
+    await reload()
   }
 
   async function onDeleteMove() {
@@ -126,10 +179,11 @@ export function MoveDetailPage() {
             </li>
           ))}
         </ul>
-        <label className="btn btn--file">
+        <label className="btn btn--file" aria-disabled={adding || undefined}>
           Add video
-          <input type="file" accept="video/*" multiple hidden onChange={onAddVideos} />
+          <input type="file" accept="video/*" multiple hidden disabled={adding} onChange={onAddVideos} />
         </label>
+        {adding && <p role="status">Saving video…</p>}
       </section>
 
       <section className="move-section">

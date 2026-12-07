@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { db } from '../../data/db'
 import { setMeta } from '../../data/meta'
 import { ensureSeeded } from '../../data/seed'
@@ -8,10 +8,16 @@ import { resetDb } from '../../test/resetDb'
 import { NewMovePage } from './NewMovePage'
 import { MoveDetailPage } from './MoveDetailPage'
 import * as videos from '../../data/videos'
+import * as moves from '../../data/moves'
 
 function Where() {
   const loc = useLocation()
-  return <div data-testid="where">{loc.pathname}</div>
+  return (
+    <>
+      <div data-testid="where">{loc.pathname}</div>
+      <div data-testid="state">{JSON.stringify(loc.state)}</div>
+    </>
+  )
 }
 
 function renderAt(url: string) {
@@ -97,6 +103,8 @@ describe('NewMovePage', () => {
     expect(await screen.findByText('Not enough storage to save this video')).toBeInTheDocument()
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/moves\/.+/)
     expect(await screen.findByText('Not in any path.')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('state')).toHaveTextContent('null'))
+    expect(screen.getByText('Not enough storage to save this video')).toBeInTheDocument()
   })
 })
 
@@ -138,5 +146,57 @@ describe('MoveDetailPage', () => {
     expect(confirm).toHaveBeenCalledWith('Delete this move and its videos?')
     await waitFor(async () => expect(await db.moves.count()).toBe(0))
     expect(await screen.findByText('hobby page')).toBeInTheDocument()
+  })
+
+  it('shows an error when the move cannot be loaded', async () => {
+    const m = await seedMove()
+    vi.spyOn(db.moves, 'get').mockRejectedValue(new Error('boom'))
+    renderAt(`/moves/${m.id}`)
+    expect(await screen.findByText('Could not load this move')).toBeInTheDocument()
+  })
+
+  it('shows a notice when a change cannot be saved', async () => {
+    const m = await seedMove()
+    vi.spyOn(moves, 'updateMove').mockRejectedValue(new Error('boom'))
+    const user = userEvent.setup()
+    renderAt(`/moves/${m.id}`)
+    await user.selectOptions(await screen.findByLabelText('Level'), 'advanced')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save your change')
+  })
+
+  it('disables Add video and shows progress while a video saves', async () => {
+    const m = await seedMove()
+    let finish!: () => void
+    vi.spyOn(videos, 'addVideo').mockImplementation(
+      () => new Promise((resolve) => (finish = () => resolve(undefined as never))),
+    )
+    const user = userEvent.setup()
+    renderAt(`/moves/${m.id}`)
+    const input = await screen.findByLabelText('Add video')
+    await user.upload(input, new File(['y'], 'ok.mp4', { type: 'video/mp4' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Saving video…')
+    expect(screen.getByLabelText('Add video')).toBeDisabled()
+    finish()
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument())
+    expect(screen.getByLabelText('Add video')).toBeEnabled()
+  })
+
+  it('shows the new move when navigating between moves', async () => {
+    const a = await seedMove()
+    const { createMove } = await import('../../data/moves')
+    const b = await createMove({ hobbyId: salsaId, name: 'Hammerlock' })
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={[`/moves/${a.id}`]}>
+        <Link to={`/moves/${b.id}`}>go to b</Link>
+        <Routes>
+          <Route path="/moves/:moveId" element={<MoveDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole('heading', { name: 'Cross body' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'go to b' }))
+    expect(await screen.findByRole('heading', { name: 'Hammerlock' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Name')).toHaveValue('Hammerlock')
   })
 })
