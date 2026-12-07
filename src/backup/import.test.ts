@@ -191,6 +191,14 @@ describe('applyImport', () => {
     expect(await videoText('v1')).toBe('one')
   })
 
+  it('keeps a device video a move points to even if the backup lists no metadata for it', async () => {
+    const data = backupWith({ moves: [move('m1', ['v1'])], videos: [] })
+    expect(summarizeImport(data, new Set(), new Set(['v1', 'v2']))).toMatchObject({ videosDeleted: 1 })
+    await applyImport(data, new Map())
+    expect((await db.videos.toArray()).map((v) => v.id)).toEqual(['v1'])
+    expect(await videoText('v1')).toBe('one')
+  })
+
   it('replaces hobbies, categories, moves and paths', async () => {
     const { data, videoFiles } = await readBackupFiles([
       fileOf(zipSync({ 'data.json': json(backupWith({ videos: [meta('v1')] })) })),

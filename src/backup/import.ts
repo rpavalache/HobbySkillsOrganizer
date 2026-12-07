@@ -105,6 +105,12 @@ export interface ImportSummary {
   videosDeleted: number
 }
 
+// Every video the backup refers to: its own metadata plus any id a move points to,
+// so a device video still linked from a restored move is never deleted.
+function referencedVideoIds(data: BackupData): Set<string> {
+  return new Set([...data.videos.map((v) => v.id), ...data.moves.flatMap((m) => m.videoIds)])
+}
+
 export function summarizeImport(
   data: BackupData,
   incomingVideoIds: Set<string>,
@@ -118,7 +124,7 @@ export function summarizeImport(
     else if (deviceVideoIds.has(v.id)) videosKept++
     else videosMissing++
   }
-  const referenced = new Set(data.videos.map((v) => v.id))
+  const referenced = referencedVideoIds(data)
   let videosDeleted = 0
   for (const id of deviceVideoIds) if (!referenced.has(id)) videosDeleted++
   return {
@@ -159,7 +165,7 @@ export async function applyImport(data: BackupData, videoFiles: Map<string, Blob
   })
 
   // 3. Drop device videos the backup does not reference.
-  const referenced = new Set(data.videos.map((v) => v.id))
+  const referenced = referencedVideoIds(data)
   const deviceIds = await db.videos.toCollection().primaryKeys()
   await db.videos.bulkDelete(deviceIds.filter((id) => !referenced.has(id)))
 }

@@ -13,13 +13,19 @@ function localDate(d = new Date()): string {
 }
 
 export async function buildBackupData(): Promise<BackupData> {
-  const [hobbies, categories, moves, paths, videoRecords] = await Promise.all([
-    db.hobbies.toArray(),
-    db.categories.toArray(),
-    db.moves.toArray(),
-    db.paths.toArray(),
-    db.videos.toArray(),
-  ])
+  // One read transaction so the snapshot is consistent across tables.
+  const [hobbies, categories, moves, paths, videoRecords] = await db.transaction(
+    'r',
+    [db.hobbies, db.categories, db.moves, db.paths, db.videos],
+    () =>
+      Promise.all([
+        db.hobbies.toArray(),
+        db.categories.toArray(),
+        db.moves.toArray(),
+        db.paths.toArray(),
+        db.videos.toArray(),
+      ]),
+  )
   const videos: VideoMeta[] = videoRecords.map(({ blob: _blob, ...meta }) => meta)
   return {
     schemaVersion: 1,
