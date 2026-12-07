@@ -1,3 +1,15 @@
+import { BackupSection } from './BackupSection'
+import { HobbyManager } from './HobbyManager'
+import { StorageSection } from './StorageSection'
+import './settings.css'
+
 export function SettingsPage() {
-  return <h1>Settings</h1>
+  return (
+    <div className="settings-page">
+      <h1>Settings</h1>
+      <HobbyManager />
+      <StorageSection />
+      <BackupSection />
+    </div>
+  )
 }
