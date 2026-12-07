@@ -7,9 +7,9 @@ export function SettingsPage() {
   return (
     <div className="settings-page">
       <h1>Settings</h1>
-      <HobbyManager />
-      <StorageSection />
       <BackupSection />
+      <StorageSection />
+      <HobbyManager />
     </div>
   )
 }

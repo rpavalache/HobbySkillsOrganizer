@@ -4,6 +4,7 @@ import { strToU8, zipSync } from 'fflate'
 import { db } from '../../data/db'
 import { createMove } from '../../data/moves'
 import { ensureSeeded } from '../../data/seed'
+import { setMeta } from '../../data/meta'
 import * as exportMod from '../../backup/export'
 import { getLastExportAt } from '../../backup/export'
 import { saveFile } from '../../backup/share'
@@ -75,7 +76,7 @@ describe('BackupSection', () => {
     await user.upload(screen.getByLabelText('Restore backup'), zipFile({ 'data.json': backupJson() }))
     expect(await screen.findByRole('heading', { name: 'Restore backup?' })).toBeInTheDocument()
     expect(
-      screen.getByText('Replace all moves and paths with: 1 hobbies, 1 moves, 0 paths. Videos: 0 added, 0 kept, 0 missing, 0 deleted.'),
+      screen.getByText('Replace all hobbies, categories, moves and paths with: 1 hobbies, 1 moves, 0 paths. Videos: 0 added, 0 kept, 0 missing, 0 deleted.'),
     ).toBeInTheDocument()
     expect((await db.moves.toArray()).map((m) => m.name)).toEqual(['Old move'])
     await user.click(screen.getByRole('button', { name: 'Replace' }))
@@ -154,5 +155,34 @@ describe('BackupSection', () => {
     await screen.findByRole('heading', { name: 'Restore backup?' })
     expect(screen.getByRole('button', { name: 'Full backup with videos' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Back up data (no videos)' })).toBeDisabled()
+  })
+
+  it('orders sections Backup, Storage, Hobbies & categories', async () => {
+    render(<SettingsPage />)
+    await screen.findByText('Last backup: never')
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Backup',
+      'Storage',
+      'Hobbies & categories',
+    ])
+  })
+
+  it('reminds to back up when there has never been a backup', async () => {
+    render(<SettingsPage />)
+    expect(await screen.findByText("You haven't backed up yet")).toBeInTheDocument()
+  })
+
+  it('reminds to back up when the last backup is over 30 days old', async () => {
+    await setMeta('lastExportAt', Date.now() - 31 * 86_400_000)
+    render(<SettingsPage />)
+    expect(await screen.findByText("It's been over 30 days — back up now")).toBeInTheDocument()
+  })
+
+  it('shows no reminder after a recent backup', async () => {
+    await setMeta('lastExportAt', Date.now() - 86_400_000)
+    render(<SettingsPage />)
+    await screen.findByText(/^Last backup: /)
+    expect(screen.queryByText("You haven't backed up yet")).not.toBeInTheDocument()
+    expect(screen.queryByText("It's been over 30 days — back up now")).not.toBeInTheDocument()
   })
 })

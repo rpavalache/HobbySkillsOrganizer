@@ -60,3 +60,8 @@
 .settings-page .settings-panel h3 {
   margin: 0;
 }
+
+.settings-page .backup-reminder {
+  color: var(--accent);
+  font-weight: 600;
+}

@@ -2,7 +2,13 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { isQuotaError } from '../../data/videos'
-import { exportDataOnly, getLastExportAt, markExported, prepareFullExport } from '../../backup/export'
+import {
+  exportDataOnly,
+  getLastExportAt,
+  markExported,
+  needsBackupReminder,
+  prepareFullExport,
+} from '../../backup/export'
 import {
   applyImport,
   BackupError,
@@ -36,7 +42,7 @@ function isAbort(err: unknown): boolean {
 }
 
 export function BackupSection() {
-  const lastExportAt = useLiveQuery(async () => ({ at: await getLastExportAt() }), [])
+  const lastExportAt = useLiveQuery(async () => ({ at: await getLastExportAt(), now: Date.now() }), [])
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [error, setError] = useState('')
   const job = useRef<FullJob | null>(null)
@@ -175,11 +181,18 @@ export function BackupSection() {
       ? 'never'
       : new Date(lastExportAt.at).toLocaleDateString()
     : null
+  const reminder =
+    lastExportAt && needsBackupReminder(lastExportAt.at, lastExportAt.now)
+      ? lastExportAt.at === undefined
+        ? "You haven't backed up yet"
+        : "It's been over 30 days — back up now"
+      : null
 
   return (
     <section className="settings-section">
       <h2>Backup</h2>
       {last !== null && <p>{`Last backup: ${last}`}</p>}
+      {reminder && <p className="backup-reminder">{reminder}</p>}
 
       <div className="settings-actions">
         <button type="button" className="btn btn--primary" disabled={locked} onClick={() => void startDataOnly()}>
@@ -216,7 +229,7 @@ export function BackupSection() {
         <div className="settings-panel" role="dialog" aria-labelledby="restore-title">
           <h3 id="restore-title">Restore backup?</h3>
           <p>
-            {`Replace all moves and paths with: ${s.hobbies} hobbies, ${s.moves} moves, ${s.paths} paths. Videos: ${s.videosAdded} added, ${s.videosKept} kept, ${s.videosMissing} missing, ${s.videosDeleted} deleted.`}
+            {`Replace all hobbies, categories, moves and paths with: ${s.hobbies} hobbies, ${s.moves} moves, ${s.paths} paths. Videos: ${s.videosAdded} added, ${s.videosKept} kept, ${s.videosMissing} missing, ${s.videosDeleted} deleted.`}
           </p>
           <div className="settings-actions">
             <button type="button" className="btn btn--danger" disabled={restoring} onClick={() => void confirmRestore()}>
