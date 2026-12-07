@@ -96,6 +96,7 @@ describe('NewMovePage', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Not enough storage to save this video')).toBeInTheDocument()
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/moves\/.+/)
+    expect(await screen.findByText('Not in any path.')).toBeInTheDocument()
   })
 })
 
