@@ -103,7 +103,7 @@ function HobbyMoves({ hobbyId }: { hobbyId: string }) {
     <div className="move-page">
       <header className="page-header">
         <div className="page-header__title">
-          <HobbyAvatar name={hobby.name} size="lg" />
+          <HobbyAvatar name={hobby.name} order={hobby.order} size="lg" />
           <div>
             <h1>{hobby.name}</h1>
             <StatusCountsLine counts={counts} />
@@ -161,10 +161,10 @@ function HobbyMoves({ hobbyId }: { hobbyId: string }) {
           {groups.length === 0 && <div className="empty-state"><p>No moves match these filters</p></div>}
           {groups.map((g) => (
             <section key={g.category?.id ?? 'uncategorized'} className="move-group">
-              <h2 className="section-title">
-                {g.category?.name ?? 'Uncategorized'}
+              <div className="move-group__head">
+                <h2 className="section-title">{g.category?.name ?? 'Uncategorized'}</h2>
                 <span className="move-group__count" aria-hidden="true">{g.moves.length}</span>
-              </h2>
+              </div>
               <ul className="move-rows card">
                 {g.moves.map((m) => (
                   <li key={m.id} className="move-row">

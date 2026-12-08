@@ -7,6 +7,7 @@ import { formatBytes } from '../../domain/format'
 import type { Hobby, LearningPath, Move, VideoMeta } from '../../data/types'
 import { VideoPlayer } from '../../components/VideoPlayer'
 import { MoveForm, type MoveFormValues } from './MoveForm'
+import { ArrowLeft, Plus, Route, Trash2 } from 'lucide-react'
 import './moves.css'
 
 type MoveData = { move: Move | null; videos: VideoMeta[]; paths: LearningPath[] }
@@ -155,46 +156,61 @@ function MoveDetail({ moveId }: { moveId: string }) {
     navigate(`/hobby/${move!.hobbyId}`, { replace: true })
   }
 
+  const hobbyName = hobbies.find((h) => h.id === move.hobbyId)?.name ?? 'Moves'
+
   return (
     <div className="move-page">
-      <h1>{move.name}</h1>
+      <header className="move-detail__header">
+        <Link className="back-link" to={`/hobby/${move.hobbyId}`}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          {hobbyName}
+        </Link>
+        <h1>{move.name}</h1>
+      </header>
       {notice && <p role="alert" className="form-error">{notice}</p>}
       <MoveForm values={values} hobbies={hobbies} onChange={onChange} onNameBlur={onNameBlur} />
 
-      <section className="move-section">
-        <h2>Videos</h2>
-        {videos.length === 0 && <p className="muted">No videos yet.</p>}
+      <section className="move-section form-card card">
+        <div className="move-section__head">
+          <h2>Videos</h2>
+          <label className="btn btn--file" aria-disabled={adding || undefined}>
+            <Plus size={18} aria-hidden="true" />
+            Add video
+            <input type="file" accept="video/*" multiple hidden disabled={adding} onChange={onAddVideos} />
+          </label>
+        </div>
+        {adding && <p role="status" className="notice">Saving video…</p>}
+        {videos.length === 0 && !adding && <p className="muted">No videos yet.</p>}
         <ul className="video-list">
           {videos.map((v) => (
             <li key={v.id}>
               <VideoPlayer videoId={v.id} />
               <div className="video-list__row">
-                <span className="muted">
+                <span className="muted video-list__meta">
                   {v.fileName} · {formatBytes(v.sizeBytes)}
                 </span>
-                <button type="button" className="btn" onClick={() => onDeleteVideo(v.id)}>
+                <button type="button" className="btn btn--ghost" onClick={() => onDeleteVideo(v.id)}>
+                  <Trash2 size={16} aria-hidden="true" />
                   Delete video
                 </button>
               </div>
             </li>
           ))}
         </ul>
-        <label className="btn btn--file" aria-disabled={adding || undefined}>
-          Add video
-          <input type="file" accept="video/*" multiple hidden disabled={adding} onChange={onAddVideos} />
-        </label>
-        {adding && <p role="status">Saving video…</p>}
       </section>
 
-      <section className="move-section">
+      <section className="move-section form-card card">
         <h2>In paths</h2>
         {paths.length === 0 ? (
           <p className="muted">Not in any path.</p>
         ) : (
-          <ul>
+          <ul className="chip-list">
             {paths.map((p) => (
               <li key={p.id}>
-                <Link to={`/paths/${p.id}`}>{p.name}</Link>
+                <Link className="chip-link" to={`/paths/${p.id}`}>
+                  <Route size={14} aria-hidden="true" />
+                  {p.name}
+                </Link>
               </li>
             ))}
           </ul>
@@ -202,6 +218,7 @@ function MoveDetail({ moveId }: { moveId: string }) {
       </section>
 
       <button type="button" className="btn btn--danger" onClick={onDeleteMove}>
+        <Trash2 size={16} aria-hidden="true" />
         Delete move
       </button>
     </div>

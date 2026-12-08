@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './AppLayout'
 import { HomePage } from '../features/home/HomePage'
 import { HobbyMovesPage } from '../features/moves/HobbyMovesPage'
@@ -19,6 +19,17 @@ export function AppRoutes() {
         <Route path="paths" element={<PathsPage />} />
         <Route path="paths/:pathId" element={<PathDetailPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route
+          path="*"
+          element={
+            <div className="empty-state">
+              <p>Page not found</p>
+              <Link className="btn" to="/">
+                Go to Home
+              </Link>
+            </div>
+          }
+        />
       </Route>
     </Routes>
   )

@@ -2,36 +2,40 @@
 .path-page {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+  max-width: 720px;
+}
+
+.path-page {
   gap: var(--space-3);
-  max-width: 640px;
 }
 
-.paths-page h1,
-.path-header h1 {
-  margin: 0;
+.paths-toolbar {
+  display: flex;
 }
 
-.paths-toolbar,
+.paths-toolbar .field {
+  flex: 1;
+  max-width: 280px;
+}
+
 .path-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
 }
 
-.path-header {
-  align-items: center;
+.path-header h1 {
+  min-width: 0;
 }
 
-
-
-
-
-
-.icon-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
+.path-description {
+  margin: 0;
+  color: var(--muted);
 }
+
+/* ---------- forms ---------- */
 
 .path-form,
 .path-edit,
@@ -43,10 +47,11 @@
 
 .path-form,
 .path-edit {
-  padding: var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.path-edit {
+  margin-top: var(--space-2);
 }
 
 .path-edit__section {
@@ -56,13 +61,15 @@
 
 .path-edit__section h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .path-form__actions {
   display: flex;
   gap: var(--space-2);
 }
+
+/* ---------- path list ---------- */
 
 .path-list,
 .step-list,
@@ -72,79 +79,179 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 10px;
 }
 
 .path-row {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
-  min-height: var(--tap);
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  gap: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.path-row a {
-  flex: 1 1 auto;
+.path-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: var(--shadow-md);
+}
+
+.path-row__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.path-row__name {
+  color: var(--text);
+  font-weight: 650;
+  font-size: 1.02rem;
+}
+
+.path-row__name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.path-row__name:hover {
+  text-decoration: none;
+}
+
+.path-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.path-row__chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.progress--thin {
+  height: 5px;
+}
+
+/* ---------- path detail progress ---------- */
+
+.path-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.path-progress__label {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- steps: vertical timeline ---------- */
+
+.step-list {
+  position: relative;
+  gap: 8px;
 }
 
 .step {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  gap: 12px;
+  padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .step--next {
   border-color: var(--accent);
-  border-width: 2px;
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm);
 }
 
 .step--dragging {
-  position: relative;
-  z-index: 1;
-  opacity: 0.85;
+  z-index: 2;
+  opacity: 0.9;
+  box-shadow: var(--shadow-md);
 }
 
 .step__marker {
-  min-width: 1.5rem;
-  text-align: center;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.step__marker--learned {
+  background: var(--success);
+  color: #fff;
 }
 
 .step__marker--next {
-  color: var(--accent);
-  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.7rem;
+}
+
+.step__marker--todo {
+  background: var(--surface);
+  color: transparent; /* the ring is the marker; the glyph stays for screen readers */
+  border: 2px solid var(--border);
 }
 
 .step__body {
   display: flex;
   flex: 1 1 8rem;
   flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.step__next-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.step__name {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.step__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.82rem;
 }
 
 .step__edit {
   display: flex;
   flex: 1 0 100%;
   justify-content: flex-end;
-  gap: var(--space-2);
-}
-
-.icon-btn {
-  min-width: var(--tap);
-  min-height: var(--tap);
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
 }
 
 .drag-handle {
@@ -152,9 +259,21 @@
   cursor: grab;
 }
 
+/* ---------- move picker ---------- */
+
+.picker {
+  gap: 0;
+}
+
 .picker__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: 52px;
+  border-bottom: 1px solid var(--border);
+}
+
+.picker__item:last-child {
+  border-bottom: 0;
 }

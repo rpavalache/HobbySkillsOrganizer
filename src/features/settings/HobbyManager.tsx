@@ -11,6 +11,8 @@ import {
   reorderCategories,
   reorderHobbies,
 } from '../../data/hobbies'
+import { ChevronDown, ChevronUp, Layers, Trash2 } from 'lucide-react'
+import { HobbyAvatar } from '../../components/HobbyAvatar'
 
 function messageOf(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
@@ -51,6 +53,7 @@ function NameEditor({
   return (
     <input
       type="text"
+      className="input input--inline"
       aria-label={label}
       value={value}
       onChange={(e) => setValue(e.target.value)}
@@ -85,7 +88,9 @@ function AddRow({
     <form className="settings-add" onSubmit={(e) => void submit(e)}>
       <input
         type="text"
+        className="input"
         aria-label={label}
+        placeholder={label}
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />
@@ -111,21 +116,21 @@ function OrderButtons({
     <>
       <button
         type="button"
-        className="btn"
+        className="icon-btn"
         aria-label={`Move up ${what}`}
         disabled={index === 0}
         onClick={() => onMove(-1)}
       >
-        Move up
+        <ChevronUp size={18} aria-hidden="true" />
       </button>
       <button
         type="button"
-        className="btn"
+        className="icon-btn"
         aria-label={`Move down ${what}`}
         disabled={index === count - 1}
         onClick={() => onMove(1)}
       >
-        Move down
+        <ChevronDown size={18} aria-hidden="true" />
       </button>
     </>
   )
@@ -176,8 +181,13 @@ export function HobbyManager() {
   }
 
   return (
-    <section className="settings-section">
-      <h2>Hobbies &amp; categories</h2>
+    <section className="settings-section card">
+      <div className="settings-section__head">
+        <span className="settings-section__icon" aria-hidden="true">
+          <Layers size={20} />
+        </span>
+        <h2>Hobbies &amp; categories</h2>
+      </div>
       {error && <p role="alert" className="form-error">{error}</p>}
       {!data ? (
         <p className="loading">Loading…</p>
@@ -190,7 +200,8 @@ export function HobbyManager() {
                 .sort((a, b) => a.order - b.order)
               return (
                 <li key={hobby.id} className="settings-hobby">
-                  <div className="settings-row">
+                  <div className="settings-row settings-row--hobby">
+                    <HobbyAvatar name={hobby.name} order={hobby.order} size="sm" />
                     <NameEditor
                       name={hobby.name}
                       label={`Hobby name ${hobby.name}`}
@@ -209,11 +220,11 @@ export function HobbyManager() {
                     />
                     <button
                       type="button"
-                      className="btn btn--danger"
+                      className="icon-btn icon-btn--danger"
                       aria-label={`Delete hobby ${hobby.name}`}
                       onClick={() => void removeHobby(hobby.id, hobby.name)}
                     >
-                      Delete
+                      <Trash2 size={18} aria-hidden="true" />
                     </button>
                   </div>
                   <ul className="settings-list settings-list--nested">
@@ -237,11 +248,11 @@ export function HobbyManager() {
                         />
                         <button
                           type="button"
-                          className="btn btn--danger"
+                          className="icon-btn icon-btn--danger"
                           aria-label={`Delete category ${cat.name}`}
                           onClick={() => void removeCategory(cat.id)}
                         >
-                          Delete
+                          <Trash2 size={18} aria-hidden="true" />
                         </button>
                       </li>
                     ))}

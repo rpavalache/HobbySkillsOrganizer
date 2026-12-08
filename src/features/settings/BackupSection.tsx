@@ -17,6 +17,7 @@ import {
   type ImportSummary,
 } from '../../backup/import'
 import { saveFile } from '../../backup/share'
+import { Archive, CloudUpload, Download, Upload } from 'lucide-react'
 import type { BackupData } from '../../backup/format'
 
 type FullJob = Awaited<ReturnType<typeof prepareFullExport>>
@@ -189,33 +190,46 @@ export function BackupSection() {
       : null
 
   return (
-    <section className="settings-section">
-      <h2>Backup</h2>
-      {last !== null && <p>{`Last backup: ${last}`}</p>}
+    <section className="settings-section card">
+      <div className="settings-section__head">
+        <span className="settings-section__icon" aria-hidden="true">
+          <CloudUpload size={20} />
+        </span>
+        <div>
+          <h2>Backup</h2>
+          {last !== null && <p className="muted">{`Last backup: ${last}`}</p>}
+        </div>
+      </div>
       {reminder && <p className="backup-reminder">{reminder}</p>}
 
       <div className="settings-actions">
         <button type="button" className="btn btn--primary" disabled={locked} onClick={() => void startDataOnly()}>
+          <Download size={18} aria-hidden="true" />
           Back up data (no videos)
         </button>
         <button type="button" className="btn" disabled={locked} onClick={() => void startFull()}>
+          <Archive size={18} aria-hidden="true" />
           Full backup with videos
         </button>
       </div>
 
-      {phase.kind === 'preparing' && <p role="status">{phase.label}</p>}
+      {phase.kind === 'preparing' && <p role="status" className="notice">{phase.label}</p>}
       {phase.kind === 'ready' && (
-        <button type="button" className="btn btn--primary" onClick={onSaveClick}>
+        <button type="button" className="btn btn--primary btn--block" onClick={onSaveClick}>
+          <Download size={18} aria-hidden="true" />
           {phase.buttonLabel}
         </button>
       )}
-      {phase.kind === 'done' && <p role="status">{phase.message}</p>}
+      {phase.kind === 'done' && <p role="status" className="notice notice--success">{phase.message}</p>}
       {error && <p role="alert" className="form-error">{error}</p>}
 
-      <label className="field">
+      <div className="settings-divider" />
+      <label className="btn restore-btn" aria-disabled={busy || restoring || undefined}>
+        <Upload size={18} aria-hidden="true" />
         Restore backup
         <input
           type="file"
+          className="sr-text"
           accept=".zip,application/zip"
           multiple
           disabled={busy || restoring}
@@ -223,7 +237,7 @@ export function BackupSection() {
         />
       </label>
       {restoreError && <p role="alert" className="form-error">{restoreError}</p>}
-      {restoreOk && <p role="status">Backup restored</p>}
+      {restoreOk && <p role="status" className="notice notice--success">Backup restored</p>}
 
       {pending && s && (
         <div className="settings-panel" role="dialog" aria-labelledby="restore-title">

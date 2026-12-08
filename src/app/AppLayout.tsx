@@ -80,7 +80,7 @@ export function AppLayout() {
                 to={`/hobby/${h.id}`}
                 className={({ isActive }) => linkClass(isActive || currentHobbyId === h.id)}
               >
-                <HobbyAvatar name={h.name} size="sm" />
+                <HobbyAvatar name={h.name} order={h.order} size="sm" />
                 <span>{h.name}</span>
               </NavLink>
             </li>
@@ -91,10 +91,12 @@ export function AppLayout() {
         <InstallBanner />
         <Outlet />
       </main>
-      <NavLink to={newMoveTo} className="fab" aria-label="New move">
-        <Plus className="fab__icon" aria-hidden="true" />
-        <span className="fab__label" aria-hidden="true">New move</span>
-      </NavLink>
+      {!moveMatch && (
+        <NavLink to={newMoveTo} className="fab" aria-label="New move">
+          <Plus className="fab__icon" aria-hidden="true" />
+          <span className="fab__label" aria-hidden="true">New move</span>
+        </NavLink>
+      )}
       <nav aria-label="Tabs" className="tabbar">
         {navItems}
       </nav>

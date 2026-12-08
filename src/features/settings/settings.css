@@ -2,10 +2,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-width: 640px;
+  max-width: 720px;
 }
 
-.settings-page h1,
 .settings-page h2 {
   margin: 0;
 }
@@ -13,12 +12,93 @@
 .settings-page .settings-section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 12px;
+  padding: 18px;
 }
 
 .settings-page .settings-section p {
   margin: 0;
 }
+
+.settings-page .settings-section__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.settings-page .settings-section__head p {
+  font-size: 0.88rem;
+}
+
+.settings-page .settings-section__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.settings-page .settings-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+.settings-page .settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-page .settings-actions .btn {
+  flex: 1 1 14rem;
+}
+
+.settings-page .restore-btn {
+  position: relative;
+  cursor: pointer;
+}
+
+.settings-page .restore-btn:focus-within {
+  box-shadow: var(--ring);
+}
+
+.settings-page .backup-reminder {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.notice--success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* ---------- storage ---------- */
+
+.settings-page .storage-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.settings-page .storage-state--ok {
+  color: var(--success);
+}
+
+.settings-page .storage-state--warn {
+  color: var(--warning);
+}
+
+/* ---------- hobby manager ---------- */
 
 .settings-page .settings-list {
   list-style: none;
@@ -26,42 +106,100 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
+}
+
+.settings-page .settings-hobby {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 
 .settings-page .settings-list--nested {
-  padding-left: var(--space-3);
+  padding-left: 34px;
 }
 
 .settings-page .settings-row,
-.settings-page .settings-add,
-.settings-page .settings-actions {
+.settings-page .settings-add {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: 4px;
 }
 
-.settings-page .settings-row input,
-.settings-page .settings-add input {
+.settings-page .settings-row--hobby {
+  gap: 8px;
+}
+
+.settings-page .settings-row--hobby .input--inline {
+  font-weight: 650;
+}
+
+.settings-page .settings-add {
+  gap: 8px;
+}
+
+.settings-page .settings-list--nested + .settings-add {
+  padding-left: 34px;
+}
+
+.settings-page .input {
   flex: 1 1 8rem;
   min-width: 0;
 }
 
+.settings-page .input--inline {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.settings-page .input--inline:hover {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.settings-page .input--inline:focus {
+  background: var(--surface);
+}
+
 .settings-page .settings-panel {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 10px;
 }
 
 .settings-page .settings-panel h3 {
   margin: 0;
 }
 
-.settings-page .backup-reminder {
-  color: var(--accent);
-  font-weight: 600;
+@media (max-width: 520px) {
+  .settings-page .settings-section {
+    padding: 14px;
+  }
+
+  .settings-page .settings-hobby {
+    padding: 8px;
+  }
+
+  .settings-page .settings-list--nested,
+  .settings-page .settings-list--nested + .settings-add {
+    padding-left: 8px;
+  }
+
+  .settings-page .settings-row .icon-btn {
+    min-width: 34px;
+  }
+
+  .settings-page .settings-row {
+    gap: 0;
+  }
 }

@@ -5,6 +5,7 @@ import { db } from '../../data/db'
 import { addNewMoveStep, addStep, deletePath, updatePath } from '../../data/paths'
 import { LEVELS, LEVEL_LABEL, type Level, type LearningPath } from '../../data/types'
 import { pathProgress } from '../../domain/stats'
+import { ArrowLeft, Check, Pencil, Trash2 } from 'lucide-react'
 import { StepList } from './StepList'
 import './paths.css'
 
@@ -51,7 +52,7 @@ function PathEditor({ path, hobbyMoves, stepIds }: { path: LearningPath; hobbyMo
   }
 
   return (
-    <div className="path-edit">
+    <div className="path-edit card">
       <label className="field">
         Path name
         <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void saveName()} />
@@ -103,13 +104,14 @@ function PathEditor({ path, hobbyMoves, stepIds }: { path: LearningPath; hobbyMo
             ))}
           </select>
         </label>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert" className="form-error">{error}</p>}
         <button type="button" className="btn btn--primary" onClick={() => void addNew()}>
           Add new move
         </button>
       </section>
 
       <button type="button" className="btn btn--danger" onClick={() => void remove()}>
+        <Trash2 size={16} aria-hidden="true" />
         Delete path
       </button>
     </div>
@@ -146,14 +148,24 @@ function PathDetail({ pathId }: { pathId: string }) {
 
   return (
     <div className="path-page">
+      <Link className="back-link" to={`/paths?hobby=${path.hobbyId}`}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        Paths
+      </Link>
       <div className="path-header">
         <h1>{path.name}</h1>
-        <button type="button" className="btn" onClick={() => setEditing((e) => !e)}>
+        <button
+          type="button"
+          className={`btn${editing ? ' btn--primary' : ''}`}
+          onClick={() => setEditing((e) => !e)}
+        >
+          {editing ? <Check size={18} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}
           {editing ? 'Done' : 'Edit'}
         </button>
       </div>
-      {path.description && <p>{path.description}</p>}
-      <p className="muted">{`${learned} / ${total} learned`}</p>
+      {path.description && <p className="path-description">{path.description}</p>}
+      <div className="path-progress card">
+      <p className="path-progress__label">{`${learned} / ${total} learned`}</p>
       <div
         className="progress"
         role="progressbar"
@@ -164,9 +176,12 @@ function PathDetail({ pathId }: { pathId: string }) {
       >
         <div className="progress__fill" style={{ width: total === 0 ? '0%' : `${(learned / total) * 100}%` }} />
       </div>
+      </div>
 
       {total === 0 ? (
-        <p className="muted">No steps yet — tap Edit to add moves</p>
+        <div className="empty-state">
+          <p>No steps yet — tap Edit to add moves</p>
+        </div>
       ) : (
         <StepList
           path={path}

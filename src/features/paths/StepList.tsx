@@ -18,6 +18,7 @@ import {
 import { moveStep, removeStep } from '../../data/paths'
 import { updateMove } from '../../data/moves'
 import type { LearningPath, Move } from '../../data/types'
+import { ChevronDown, ChevronUp, GripVertical, X } from 'lucide-react'
 import { LevelBadge } from '../../components/LevelBadge'
 import { StatusPill } from '../../components/StatusPill'
 
@@ -32,7 +33,7 @@ interface Props {
 function Marker({ move, isNext }: { move: Move; isNext: boolean }) {
   if (move.status === 'learned') {
     return (
-      <span className="step__marker" aria-label="Learned">
+      <span className="step__marker step__marker--learned" aria-label="Learned">
         ✓
       </span>
     )
@@ -40,7 +41,7 @@ function Marker({ move, isNext }: { move: Move; isNext: boolean }) {
   if (isNext) {
     return (
       <span className="step__marker step__marker--next">
-        <span aria-label="Next">▶</span> <span className="step__next-text">Next</span>
+        <span aria-label="Next">▶</span>
       </span>
     )
   }
@@ -73,10 +74,13 @@ function Step({ path, move, index, isNext, category, editing }: StepProps) {
     >
       <Marker move={move} isNext={isNext} />
       <div className="step__body">
-        <Link to={`/moves/${move.id}`}>{move.name}</Link>
-        <span className="muted">{category}</span>
+        {isNext && <span className="step__next-text">Next</span>}
+        <Link className="step__name" to={`/moves/${move.id}`}>{move.name}</Link>
+        <span className="step__meta">
+          <span className="muted">{category}</span>
+          <LevelBadge level={move.level} />
+        </span>
       </div>
-      <LevelBadge level={move.level} />
       <StatusPill status={move.status} onChange={(status) => void updateMove(move.id, { status })} />
       {editing && (
         <div className="step__edit">
@@ -87,7 +91,7 @@ function Step({ path, move, index, isNext, category, editing }: StepProps) {
             disabled={index === 0}
             onClick={() => void moveStep(path.id, index, index - 1)}
           >
-            ↑
+            <ChevronUp size={20} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -96,7 +100,7 @@ function Step({ path, move, index, isNext, category, editing }: StepProps) {
             disabled={index === last}
             onClick={() => void moveStep(path.id, index, index + 1)}
           >
-            ↓
+            <ChevronDown size={20} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -106,15 +110,15 @@ function Step({ path, move, index, isNext, category, editing }: StepProps) {
             {...attributes}
             {...listeners}
           >
-            ⠿
+            <GripVertical size={20} aria-hidden="true" />
           </button>
           <button
             type="button"
-            className="icon-btn"
+            className="icon-btn icon-btn--danger"
             aria-label="Remove"
             onClick={() => void removeStep(path.id, move.id)}
           >
-            ✕
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
       )}

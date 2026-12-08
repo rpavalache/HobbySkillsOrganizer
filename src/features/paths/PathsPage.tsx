@@ -4,6 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { createPath } from '../../data/paths'
 import { pathProgress } from '../../domain/stats'
+import { ChevronRight, Plus } from 'lucide-react'
+import { HobbyAvatar } from '../../components/HobbyAvatar'
 import './paths.css'
 
 export function PathsPage() {
@@ -36,6 +38,7 @@ export function PathsPage() {
   const { hobbies, paths, moves } = data
   const movesById = new Map(moves.map((m) => [m.id, m]))
   const hobbyNames = new Map(hobbies.map((h) => [h.id, h.name]))
+  const hobbyOrder = new Map(hobbies.map((h) => [h.id, h.order]))
   const shown = paths
     .filter((p) => !hobbyFilter || p.hobbyId === hobbyFilter)
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -60,7 +63,18 @@ export function PathsPage() {
 
   return (
     <div className="paths-page">
-      <h1>Paths</h1>
+      <header className="page-header">
+        <div>
+          <h1>Paths</h1>
+          <p className="page-subtitle">Your learning roadmaps, one move at a time.</p>
+        </div>
+        {!creating && (
+          <button type="button" className="btn btn--primary" onClick={openForm}>
+            <Plus size={18} aria-hidden="true" />
+            New path
+          </button>
+        )}
+      </header>
       <div className="paths-toolbar">
         <label className="field">
           Hobby
@@ -76,15 +90,10 @@ export function PathsPage() {
             ))}
           </select>
         </label>
-        {!creating && (
-          <button type="button" className="btn btn--primary" onClick={openForm}>
-            New path
-          </button>
-        )}
       </div>
 
       {creating && (
-        <form className="path-form" onSubmit={(e) => void submit(e)}>
+        <form className="path-form card" onSubmit={(e) => void submit(e)}>
           <label className="field">
             Name
             <input value={name} onChange={(e) => setName(e.target.value)} required />
@@ -103,7 +112,7 @@ export function PathsPage() {
               ))}
             </select>
           </label>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert" className="form-error">{error}</p>}
           <div className="path-form__actions">
             <button type="submit" className="btn btn--primary">
               Create
@@ -116,16 +125,28 @@ export function PathsPage() {
       )}
 
       {shown.length === 0 ? (
-        <p className="muted">No paths yet</p>
+        <div className="empty-state">
+          <p>No paths yet</p>
+          <p>Create a path to plan which moves to learn next.</p>
+        </div>
       ) : (
         <ul className="path-list">
           {shown.map((p) => {
             const { learned, total } = pathProgress(p, movesById)
             return (
-              <li key={p.id} className="path-row">
-                <Link to={`/paths/${p.id}`}>{p.name}</Link>
-                <span className="muted">{hobbyNames.get(p.hobbyId) ?? ''}</span>
-                <span className="muted">{`${learned} / ${total} learned`}</span>
+              <li key={p.id} className="path-row card">
+                <HobbyAvatar name={hobbyNames.get(p.hobbyId) ?? '?'} order={hobbyOrder.get(p.hobbyId)} />
+                <div className="path-row__body">
+                  <Link className="path-row__name" to={`/paths/${p.id}`}>{p.name}</Link>
+                  <span className="path-row__meta">
+                    <span className="muted">{hobbyNames.get(p.hobbyId) ?? ''}</span>
+                    <span className="muted">{`${learned} / ${total} learned`}</span>
+                  </span>
+                  <div className="progress progress--thin" aria-hidden="true">
+                    <div className="progress__fill" style={{ width: total === 0 ? '0%' : `${(learned / total) * 100}%` }} />
+                  </div>
+                </div>
+                <ChevronRight className="path-row__chevron" aria-hidden="true" />
               </li>
             )
           })}

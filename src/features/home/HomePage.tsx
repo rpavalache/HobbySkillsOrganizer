@@ -108,7 +108,7 @@ export function HomePage({ now }: { now?: number }) {
             return (
               <section key={h.id} className="hobby-card card">
                 <div className="hobby-card__head">
-                  <HobbyAvatar name={h.name} />
+                  <HobbyAvatar name={h.name} order={h.order} />
                   <h2 className="hobby-card__name">
                     <Link to={`/hobby/${h.id}`}>{h.name}</Link>
                   </h2>
