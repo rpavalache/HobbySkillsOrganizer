@@ -150,7 +150,7 @@ describe('MoveDetailPage', () => {
     const m = await seedMove()
     const user = userEvent.setup()
     renderAt(`/moves/${m.id}`)
-    await user.selectOptions(await screen.findByLabelText('Level'), 'advanced')
+    await user.click(await screen.findByRole('radio', { name: 'Advanced' }))
     await waitFor(async () => expect((await db.moves.get(m.id))!.level).toBe('advanced'))
     const name = screen.getByLabelText('Name')
     await user.clear(name)
@@ -186,7 +186,7 @@ describe('MoveDetailPage', () => {
     vi.spyOn(moves, 'updateMove').mockRejectedValue(new Error('boom'))
     const user = userEvent.setup()
     renderAt(`/moves/${m.id}`)
-    await user.selectOptions(await screen.findByLabelText('Level'), 'advanced')
+    await user.click(await screen.findByRole('radio', { name: 'Advanced' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not save your change')
   })
 

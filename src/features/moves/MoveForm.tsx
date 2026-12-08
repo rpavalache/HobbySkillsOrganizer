@@ -20,6 +20,52 @@ interface Props {
   autoFocusName?: boolean
 }
 
+interface SegmentOption<T extends string> {
+  value: T
+  label: string
+}
+
+/** A row of tap-friendly radio buttons; faster than a dropdown on a phone. */
+function Segmented<T extends string>({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string
+  name: string
+  options: SegmentOption<T>[]
+  value: T
+  onChange: (value: T) => void
+}) {
+  return (
+    <fieldset className="segmented-field">
+      <legend>{legend}</legend>
+      <div className="segmented">
+        {options.map((o) => (
+          <label key={o.value} className={`segmented__option segmented__option--${o.value || 'none'}`}>
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+            />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+const LEVEL_OPTIONS: SegmentOption<Level | ''>[] = [
+  { value: '', label: 'None' },
+  ...LEVELS.map((l) => ({ value: l, label: LEVEL_LABEL[l] })),
+]
+const STATUS_OPTIONS: SegmentOption<Status>[] = STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))
+
 export function MoveForm({ values, hobbies, onChange, onNameBlur, autoFocusName }: Props) {
   const [categories, setCategories] = useState<Category[]>([])
 
@@ -37,72 +83,78 @@ export function MoveForm({ values, hobbies, onChange, onNameBlur, autoFocusName 
 
   return (
     <div className="move-form">
-      <label className="field">
-        <span>Name</span>
-        <input
-          type="text"
-          required
-          autoFocus={autoFocusName}
-          value={values.name}
-          onChange={(e) => onChange({ name: e.target.value })}
-          onBlur={onNameBlur}
-        />
-      </label>
-      <label className="field">
-        <span>Hobby</span>
-        <select
-          value={values.hobbyId}
-          onChange={(e) => onChange({ hobbyId: e.target.value, categoryId: null })}
-        >
-          {hobbies.map((h) => (
-            <option key={h.id} value={h.id}>
-              {h.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>Category</span>
-        <select
-          value={values.categoryId ?? ''}
-          onChange={(e) => onChange({ categoryId: e.target.value || null })}
-        >
-          <option value="">Uncategorized</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>Level</span>
-        <select
+      <div className="form-card card">
+        <label className="field">
+          <span>Name</span>
+          <input
+            type="text"
+            required
+            autoFocus={autoFocusName}
+            placeholder="e.g. Cross body lead"
+            value={values.name}
+            onChange={(e) => onChange({ name: e.target.value })}
+            onBlur={onNameBlur}
+          />
+        </label>
+        <div className="form-row">
+          <label className="field">
+            <span>Hobby</span>
+            <select
+              value={values.hobbyId}
+              onChange={(e) => onChange({ hobbyId: e.target.value, categoryId: null })}
+            >
+              {hobbies.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Category</span>
+            <select
+              value={values.categoryId ?? ''}
+              onChange={(e) => onChange({ categoryId: e.target.value || null })}
+            >
+              <option value="">Uncategorized</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div className="form-card card">
+        <Segmented
+          legend="Level"
+          name="level"
+          options={LEVEL_OPTIONS}
           value={values.level ?? ''}
-          onChange={(e) => onChange({ level: (e.target.value || null) as Level | null })}
-        >
-          <option value="">None</option>
-          {LEVELS.map((l) => (
-            <option key={l} value={l}>
-              {LEVEL_LABEL[l]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>Status</span>
-        <select value={values.status} onChange={(e) => onChange({ status: e.target.value as Status })}>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABEL[s]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>Notes</span>
-        <textarea rows={4} value={values.notes} onChange={(e) => onChange({ notes: e.target.value })} />
-      </label>
+          onChange={(v) => onChange({ level: v || null })}
+        />
+        <Segmented
+          legend="Status"
+          name="status"
+          options={STATUS_OPTIONS}
+          value={values.status}
+          onChange={(v) => onChange({ status: v })}
+        />
+      </div>
+
+      <div className="form-card card">
+        <label className="field">
+          <span>Notes</span>
+          <textarea
+            rows={4}
+            placeholder="Counts, cues, what to watch for…"
+            value={values.notes}
+            onChange={(e) => onChange({ notes: e.target.value })}
+          />
+        </label>
+      </div>
     </div>
   )
 }

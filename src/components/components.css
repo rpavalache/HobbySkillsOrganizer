@@ -1,37 +1,162 @@
+/* ---------- hobby colour tones ---------- */
+
+.tone-0 { --tone: #6355f6; --tone-soft: #eeecff; }
+.tone-1 { --tone: #e0567a; --tone-soft: #fde9ef; }
+.tone-2 { --tone: #0f9f78; --tone-soft: #e1f6ef; }
+.tone-3 { --tone: #e0782b; --tone-soft: #fdeedf; }
+.tone-4 { --tone: #1f7ae0; --tone-soft: #e5f0fd; }
+.tone-5 { --tone: #9b4fd6; --tone-soft: #f4e9fc; }
+
+@media (prefers-color-scheme: dark) {
+  .tone-0 { --tone: #9a91ff; --tone-soft: #25213f; }
+  .tone-1 { --tone: #ff86a5; --tone-soft: #36182a; }
+  .tone-2 { --tone: #45d6a6; --tone-soft: #0f2a22; }
+  .tone-3 { --tone: #ffa65e; --tone-soft: #33220f; }
+  .tone-4 { --tone: #6aaeff; --tone-soft: #132339; }
+  .tone-5 { --tone: #c993ff; --tone-soft: #2a1a3a; }
+}
+
+.hobby-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.hobby-avatar--sm {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+
+.hobby-avatar--lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  font-size: 1.35rem;
+}
+
+/* ---------- status & level chips ---------- */
+
 .status-pill,
 .level-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--space-2);
-  min-height: 28px;
+  gap: 6px;
+  flex: none;
+  padding: 0 10px;
+  min-height: 26px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid transparent;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 button.status-pill {
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
+  min-height: 32px;
+  padding: 0 12px;
   cursor: pointer;
+  position: relative;
+  transition: transform 0.1s, filter 0.15s;
+}
+
+/* keep a 44px touch target around the compact pill */
+button.status-pill::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+
+button.status-pill:hover {
+  filter: brightness(0.97);
+}
+
+button.status-pill:active {
+  transform: scale(0.95);
+}
+
+.status-pill--to_learn {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--border);
 }
 
 .status-pill--learning {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .status-pill--learned {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .level-badge {
+  background: var(--surface-2);
   color: var(--muted);
 }
+
+.level-badge--basic {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.level-badge--intermediate {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.level-badge--advanced {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+/* ---------- status counts ---------- */
+
+.status-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.status-counts__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-counts__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-counts__dot--learned { background: var(--success); }
+.status-counts__dot--learning { background: var(--warning); }
+.status-counts__dot--to_learn { background: var(--border); }
+
+/* ---------- video ---------- */
 
 .video-player {
   display: block;
@@ -42,8 +167,12 @@ button.status-pill {
 }
 
 .video-player--note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
   padding: var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-2);
   color: var(--muted);
+  text-align: center;
 }

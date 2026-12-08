@@ -6,7 +6,9 @@ import { updateMove } from '../../data/moves'
 import { LEVELS, LEVEL_LABEL, STATUSES, STATUS_LABEL, type Level, type Status } from '../../data/types'
 import { filterMoves, groupByCategory } from '../../domain/filters'
 import { countByStatus, countsBy, type StatusCounts } from '../../domain/stats'
+import { Plus, Search, Video } from 'lucide-react'
 import { LevelBadge } from '../../components/LevelBadge'
+import { HobbyAvatar } from '../../components/HobbyAvatar'
 import { StatusCountsLine } from '../../components/StatusCounts'
 import { StatusPill } from '../../components/StatusPill'
 import './moves.css'
@@ -28,7 +30,7 @@ function BreakdownTable({
       <caption>{title}</caption>
       <thead>
         <tr>
-          <th scope="col">{title.replace('By ', '')}</th>
+          <th scope="col">{title === 'By category' ? 'Category' : 'Level'}</th>
           {STATUSES.map((s) => (
             <th key={s} scope="col">
               {STATUS_LABEL[s]}
@@ -99,23 +101,40 @@ function HobbyMoves({ hobbyId }: { hobbyId: string }) {
 
   return (
     <div className="move-page">
-      <h1>{hobby.name}</h1>
-      <StatusCountsLine counts={counts} />
-      <Link className="btn btn--primary btn--file" to={`/moves/new?hobby=${hobbyId}`}>
-        + New move
-      </Link>
+      <header className="page-header">
+        <div className="page-header__title">
+          <HobbyAvatar name={hobby.name} size="lg" />
+          <div>
+            <h1>{hobby.name}</h1>
+            <StatusCountsLine counts={counts} />
+          </div>
+        </div>
+        <Link className="btn btn--primary page-header__action" to={`/moves/new?hobby=${hobbyId}`}>
+          <Plus size={18} aria-hidden="true" />
+          <span>New move</span>
+        </Link>
+      </header>
 
       {moves.length === 0 ? (
-        <p className="muted">No moves yet</p>
+        <div className="empty-state">
+          <p>No moves yet</p>
+          <p>Tap “New move” when you learn something in class.</p>
+        </div>
       ) : (
         <>
           <div className="move-filters">
-            <label className="field">
-              Search
-              <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <label className="field move-filters__search">
+              <span className="sr-text">Search</span>
+              <Search className="move-filters__search-icon" aria-hidden="true" />
+              <input
+                type="text"
+                placeholder="Search moves or notes"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
             </label>
             <label className="field">
-              Level
+              <span className="sr-text">Level</span>
               <select value={level} onChange={(e) => setLevel(e.target.value as Level | 'none' | '')}>
                 <option value="">All levels</option>
                 {LEVELS.map((l) => (
@@ -127,7 +146,7 @@ function HobbyMoves({ hobbyId }: { hobbyId: string }) {
               </select>
             </label>
             <label className="field">
-              Status
+              <span className="sr-text">Status</span>
               <select value={status} onChange={(e) => setStatus(e.target.value as Status | '')}>
                 <option value="">All statuses</option>
                 {STATUSES.map((s) => (
@@ -139,20 +158,21 @@ function HobbyMoves({ hobbyId }: { hobbyId: string }) {
             </label>
           </div>
 
-          {groups.length === 0 && <p className="muted">No moves match these filters</p>}
+          {groups.length === 0 && <div className="empty-state"><p>No moves match these filters</p></div>}
           {groups.map((g) => (
             <section key={g.category?.id ?? 'uncategorized'} className="move-group">
-              <h2>{g.category?.name ?? 'Uncategorized'}</h2>
-              <ul className="move-rows">
+              <h2 className="section-title">
+                {g.category?.name ?? 'Uncategorized'}
+                <span className="move-group__count" aria-hidden="true">{g.moves.length}</span>
+              </h2>
+              <ul className="move-rows card">
                 {g.moves.map((m) => (
                   <li key={m.id} className="move-row">
                     <Link className="move-row__name" to={`/moves/${m.id}`}>
                       {m.name}
                     </Link>
                     {m.videoIds.length > 0 && (
-                      <span role="img" aria-label="Has video">
-                        🎬
-                      </span>
+                      <Video className="move-row__video" role="img" aria-label="Has video" />
                     )}
                     <LevelBadge level={m.level} />
                     <StatusPill status={m.status} onChange={(next) => void updateMove(m.id, { status: next })} />
@@ -162,10 +182,12 @@ function HobbyMoves({ hobbyId }: { hobbyId: string }) {
             </section>
           ))}
 
-          <details className="breakdown">
+          <details className="breakdown card">
             <summary>Breakdown</summary>
-            <BreakdownTable title="By category" rows={categoryRows} />
-            <BreakdownTable title="By level" rows={levelRows} />
+            <div className="breakdown__body">
+              <BreakdownTable title="By category" rows={categoryRows} />
+              <BreakdownTable title="By level" rows={levelRows} />
+            </div>
           </details>
         </>
       )}

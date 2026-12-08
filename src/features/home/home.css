@@ -1,35 +1,94 @@
 .home-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  max-width: 640px;
+  gap: var(--space-4);
 }
 
+.home-hero .page-subtitle {
+  margin-top: 6px;
+}
+
+/* ---------- overall stats ---------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat__value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stat--learned .stat__value { color: var(--success); }
+.stat--learning .stat__value { color: var(--warning); }
+
+/* ---------- backup reminder ---------- */
+
 .backup-banner {
-  display: block;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
   color: var(--accent);
+  font-weight: 600;
+  font-size: 0.92rem;
   text-decoration: none;
 }
 
-.hobby-card {
+.backup-banner:hover {
+  text-decoration: none;
+  filter: brightness(0.98);
+}
+
+.backup-banner__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.backup-banner__text {
+  flex: 1;
+}
+
+.backup-banner__chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+}
+
+/* ---------- sections ---------- */
+
+.continue,
+.hobbies {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  gap: 10px;
 }
-
-.hobby-card h2,
-.hobby-card p {
-  margin: 0;
-}
-
-
 
 .continue__list {
   list-style: none;
@@ -37,22 +96,133 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 8px;
 }
 
 .continue__item {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: var(--tap);
-  padding: var(--space-2) var(--space-3);
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.continue__item:hover {
+  text-decoration: none;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.continue__item:active {
+  transform: scale(0.99);
+}
+
+.continue__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.continue__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.88rem;
+}
+
+.continue__path {
+  font-weight: 650;
+  font-size: 0.98rem;
+}
+
+.continue__chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+/* ---------- hobby cards ---------- */
+
+.hobby-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .hobby-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.hobby-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+.hobby-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: var(--shadow-md);
+}
+
+.hobby-card:active {
+  transform: scale(0.99);
+}
+
+.hobby-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hobby-card__name {
+  flex: 1;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.hobby-card__name a {
   color: var(--text);
   text-decoration: none;
 }
 
-.continue__path {
-  font-weight: 600;
+/* the whole card is the link's tap target */
+.hobby-card__name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.hobby-card__name a:focus-visible {
+  box-shadow: none;
+}
+
+.hobby-card:has(a:focus-visible) {
+  box-shadow: var(--ring);
+}
+
+.hobby-card__pct {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }

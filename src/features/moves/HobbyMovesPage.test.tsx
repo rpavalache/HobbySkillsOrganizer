@@ -89,7 +89,7 @@ describe('HobbyMovesPage', () => {
   it('shows empty state and not-found state', async () => {
     const view = renderAt(`/hobby/${salsaId}`)
     expect(await screen.findByText('No moves yet')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '+ New move' })).toHaveAttribute('href', `/moves/new?hobby=${salsaId}`)
+    expect(screen.getByRole('link', { name: 'New move' })).toHaveAttribute('href', `/moves/new?hobby=${salsaId}`)
     view.unmount()
     renderAt('/hobby/nope')
     expect(await screen.findByText('Hobby not found')).toBeInTheDocument()
